@@ -1,0 +1,24 @@
+{
+  "prompt_metadata": {
+    "name": "Madurai Meenakshi Amman Temple Authentic Scene",
+    "version": "1.0",
+    "usage_note": "Edit only the 'scene_parameters' block to generate different variations while keeping architectural authenticity intact."
+  },
+  "scene_parameters": {
+    "subject": "Monumental Dravidian Southern Gopuram of Arulmigu Meenakshi Sundareswarar Temple, towering 52 meters high with tiered, brightly painted stucco sculptures of Hindu deities, yalis, and celestial figures, framed by devotees in traditional silk sarees and veshtis walking toward the granite entrance",
+    "setting": "Historic temple town heart of Madurai, Tamil Nadu, along the bustling Chithirai street with traditional jasmine flower (Madurai Malli) stalls, brass lamp vendors, carved granite mandapam pillars, and old heritage storefronts in the foreground",
+    "time_of_day": "early morning dawn (6:00 AM)",
+    "lighting": "Soft warm golden-hour sunlight grazing the upper stucco tiers of the gopuram, gentle morning mist, subtle incense smoke catching light rays, and warm oil lamps glowing near the entrance",
+    "camera": "24mm wide-angle architectural lens, low-angle eye-level perspective looking slightly upward to emphasize vertical grandeur, deep depth of field (f/8), sharp sculptural details, natural handheld documentary framing",
+    "palette": "Rich polychrome temple hues (vermilion red, turmeric yellow, cobalt blue, emerald green, burnt ochre) balanced against weathered dark granite stone, warm sandstone, and ivory jasmine garlands",
+    "style": "Authentic documentary street and architectural photography, true-to-life natural colors, unedited realism, intricate cultural detail without artificial HDR or fantasy exaggeration",
+    "aspect_ratio": "16:9"
+  },
+  "negative_constraints": [
+    "modern skyscrapers",
+    "over-saturated neon HDR",
+    "North Indian shikhara architecture",
+    "plastic or CGI look",
+    "distorted deity faces or text"
+  ]
+}
