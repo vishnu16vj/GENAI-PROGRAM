@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+data/
+faiss_index/
+uploads/
+.DS_Store
