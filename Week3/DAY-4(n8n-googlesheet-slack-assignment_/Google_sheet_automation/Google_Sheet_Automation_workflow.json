@@ -1,0 +1,203 @@
+{
+  "name": "Google_Sheet_Automation_workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2240,
+        -176
+      ],
+      "id": "4e1baee6-32fc-4f02-9cdf-7164373df0f9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1353whzmJMaX05yOepROvD1gBMwl5yS6znkc9Fk2Xn90",
+          "mode": "list",
+          "cachedResultName": "student_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1353whzmJMaX05yOepROvD1gBMwl5yS6znkc9Fk2Xn90/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1353whzmJMaX05yOepROvD1gBMwl5yS6znkc9Fk2Xn90/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2016,
+        -176
+      ],
+      "id": "ea477e43-cb9e-4e02-87fb-1ade48028bce",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gVSdDquZLWI2mnhI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Recipient Email: {{ $json.send_email }}\n\nStudent Details:\n- Student ID: {{ $json.Student_ID }}\n- Name: {{ $json.Name }}\n- Email: {{ $json.Email }}\n- Phone: {{ $json.Phone }}\n- Course: {{ $json.Course }}\n- Fee Paid: {{ $json.Fee_Paid }}\n- City: {{ $json.City }}\n- Enrolled Date: {{ $json.Enrolled_Date }}\n\nWe need to prepare a email with the above data where the student enrolled the different courses with different criteria. The email should be sent to the admin who was in Recipient email with all the details. Always use best regards as \nwith above details with proper message body and to the recipient email\n\nR",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -1792,
+        -176
+      ],
+      "id": "44413be2-1d42-4aa9-a0b7-a007f85bed51",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1856,
+        32
+      ],
+      "id": "eaac8822-d42c-48b9-9f68-8fc0ee8d425c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DLyMuJn3tp3nAZtk",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        -1264,
+        -176
+      ],
+      "id": "8e0c2ef4-91e5-4600-89b4-676f7a497c3d",
+      "name": "Send a message",
+      "webhookId": "ec12bf2d-2d55-4397-bd87-aa7fdbfcf8c4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qfGB5wNd6RyNqPFx",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.text || item.json.output || '';\n\n  // 1. Extract Subject\n  const subjectMatch = raw.match(/^Subject:\\s*(.+)/im);\n  const subject = subjectMatch ? subjectMatch[1].trim() : 'New Student Enrollment Details';\n\n  // 2. Extract Recipient Email from the \"---\" footer (or fallback to label match)\n  let to = '';\n  const footerMatch = raw.match(/---\\s*([\\s\\S]*)$/);\n  if (footerMatch) {\n    const emailInFooter = footerMatch[1].match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/);\n    if (emailInFooter) to = emailInFooter[0].trim();\n  }\n  if (!to) {\n    const labelMatch = raw.match(/(?:Recipient(?:\\s+Email)?|To)\\*?\\*?:\\*?\\*?\\s*([^\\s\\n*]+)/i);\n    if (labelMatch) to = labelMatch[1].trim();\n  }\n\n  // 3. Clean up Body: remove Subject line and everything from \"---\" footer onward\n  const body = raw\n    .replace(/^Subject:\\s*.+\\n?/im, '')\n    .replace(/---\\s*[\\s\\S]*$/, '')\n    .trim();\n\n  results.push({\n    json: {\n      to,\n      subject,\n      body\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1472,
+        -176
+      ],
+      "id": "eeb5f8cd-3cd8-4118-8ec2-702e7b5a5edc",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dbf8a1e4-5b41-4d17-bc01-a4c0b4feac4f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dad7d2b26d9097383db12ccb807d92fdf3c0efb9d4375f68b4a3682882d985aa"
+  },
+  "nodeGroups": [],
+  "id": "EDOGviORSjZAC7tk",
+  "tags": []
+}
