@@ -1,0 +1,12 @@
+services:
+  tn-agri-hybrid-rag:
+    build: .
+    container_name: tn_agri_hybrid_rag
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./storage:/app/storage
+    restart: unless-stopped

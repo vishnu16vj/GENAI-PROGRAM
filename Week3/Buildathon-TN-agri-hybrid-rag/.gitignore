@@ -1,0 +1,18 @@
+# Environment & secrets
+.env
+**/.env
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local generated data & vector store
+data/
+storage/
+
+# Archives & OS/IDE files
+*.zip
+.vscode/
+.DS_Store
